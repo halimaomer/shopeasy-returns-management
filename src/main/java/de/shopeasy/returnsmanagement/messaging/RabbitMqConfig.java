@@ -26,6 +26,11 @@ public class RabbitMqConfig {
     // Präfix für Routing-Keys, z. B. "return.status.approved"
     public static final String ROUTING_KEY_PREFIX = "return.status.";
 
+    // Sprint 4: Präfix für Kundenbenachrichtigungen aus dem Workflow,
+    // z. B. "return.notification.label_created". Bewusst ein eigenes Präfix,
+    // damit der status-updater diese Ereignisse NICHT als Statusbefehl versteht.
+    public static final String NOTIFICATION_ROUTING_KEY_PREFIX = "return.notification.";
+
     // Topic-Exchange: verteilt Statusänderungen anhand des Routing-Keys
     @Bean
     public TopicExchange statusExchange() {
@@ -94,6 +99,15 @@ public class RabbitMqConfig {
     public Binding deadLetterBinding() {
         return BindingBuilder.bind(deadLetterQueue())
                 .to(deadLetterExchange());
+    }
+
+    // Sprint 4: Alle Kundenbenachrichtigungen aus dem Workflow (Publish-Subscribe)
+    // landen ebenfalls in der Queue "customer-notification"
+    @Bean
+    public Binding workflowNotificationBinding() {
+        return BindingBuilder.bind(customerNotificationQueue())
+                .to(statusExchange())
+                .with(NOTIFICATION_ROUTING_KEY_PREFIX + "#");
     }
 
     // Nachrichten als JSON statt als Java-Binärformat übertragen

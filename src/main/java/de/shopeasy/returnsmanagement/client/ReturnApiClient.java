@@ -5,6 +5,7 @@ import de.shopeasy.returnsmanagement.model.Order;
 import de.shopeasy.returnsmanagement.model.ReturnListResponse;
 import de.shopeasy.returnsmanagement.model.ReturnRequest;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -20,10 +21,23 @@ public class ReturnApiClient {
     private final RestClient restClient;
 
     // REST-Client für die lokale ShopEasy-API erstellen
-    public ReturnApiClient() {
+    // Sprint 4: Die Adresse kommt aus application.properties (Standard: Port 8081)
+    public ReturnApiClient(
+            @Value("${shopeasy.api.base-url:http://localhost:8081}") String baseUrl) {
         this.restClient = RestClient.builder()
-                .baseUrl("http://localhost:8080")
+                .baseUrl(baseUrl)
                 .build();
+    }
+
+    // Sprint 4: Neue Retoure anlegen (z. B. eine per E-Mail gemeldete Retoure)
+    public ReturnRequest createReturn(ReturnRequest newReturn) {
+
+        return restClient.post()
+                .uri("/returns")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(newReturn)
+                .retrieve()
+                .body(ReturnRequest.class);
     }
 
     // Alle Retouren aus dem JSON-Feld "data" abrufen

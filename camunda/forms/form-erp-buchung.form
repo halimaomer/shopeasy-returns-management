@@ -1,0 +1,36 @@
+{
+    "executionPlatform":  "Camunda Cloud",
+    "executionPlatformVersion":  "8.10.0",
+    "exporter":  {
+                     "version":  "5.54.0",
+                     "name":  "Camunda Modeler"
+                 },
+    "schemaVersion":  18,
+    "id":  "form-erp-buchung",
+    "type":  "default",
+    "components":  [
+                       {
+                           "type":  "text",
+                           "text":  "## Bestand im ERP buchen\nBitte im ERP-System die Bestandsbuchung erfassen:\n[ERP Bestandsbuchung öffnen](https://anhe0003.github.io/this-and-that/ERP_Bestandsbuchung.html)\n\n| Feld | Wert |\n|---|---|\n| Retoure-ID | {{returnId}} |\n| Bestellnummer | {{orderId}} |\n| Artikelnummer (SKU) | {{sku}} |\n| Menge | {{menge}} |\n| Bestandsart | {{bestandsart}} |",
+                           "id":  "Field_30"
+                       },
+                       {
+                           "type":  "textfield",
+                           "key":  "erpBelegnummer",
+                           "label":  "Belegnummer aus dem ERP",
+                           "id":  "Field_31",
+                           "validate":  {
+                                            "required":  true
+                                        }
+                       },
+                       {
+                           "type":  "checkbox",
+                           "key":  "erpGebucht",
+                           "label":  "Buchung im ERP durchgeführt",
+                           "id":  "Field_32",
+                           "validate":  {
+                                            "required":  true
+                                        }
+                       }
+                   ]
+}

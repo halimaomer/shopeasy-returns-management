@@ -15,12 +15,25 @@ Team 3: Selma & Halima
   - `client/` – REST-Client
   - `exception/` – Fehlerbehandlung
   - `messaging/` – RabbitMQ (Konfiguration, Producer, Consumer)
+  - `workflow/` – **Sprint 4:** Anbindung an Camunda (Job Worker, Poller, Demo-Szenarien)
 - `src/main/proto/article_condition_service.proto` – vorgegebene gRPC-Schnittstelle (nicht verändert)
 - `src/main/java/ArticleCondition*.java` – gRPC-Service, Server und Client
+- `src/main/java/ZustandsbewertungWorker.java` – **Sprint 4:** Job Worker für den gRPC-Service
+- `camunda/` – **Sprint 4:** BPMN-Prozess, DMN, Formulare, Architektur, Start-Skript
 - `src/test/` – Tests für den REST-Client
 - `docker-compose.yml` – startet RabbitMQ
 
 Die gRPC-Klassen liegen im Standard-Package, weil die vorgegebene `.proto`-Datei kein Java-Package festlegt.
+
+## Sprint 4: Workflow mit Camunda
+
+Alles zu Sprint 4 (Architektur, Prozess, Fehlerbehandlung, Testfälle, Demo, KI-Nutzung) steht in
+**[camunda/README_Sprint4.md](camunda/README_Sprint4.md)**.
+
+Schnellstart: `.\camunda\start-demo.ps1`
+
+> Ab Sprint 4 läuft die REST-API auf **Port 8081**, weil Camunda 8 Run Port 8080 belegt.
+> Die Beispiele unten mit `localhost:8080` gelten daher jetzt mit `localhost:8081`.
 
 ## Sprint 2
 

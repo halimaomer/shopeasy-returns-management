@@ -1,0 +1,47 @@
+{
+    "executionPlatform":  "Camunda Cloud",
+    "executionPlatformVersion":  "8.10.0",
+    "exporter":  {
+                     "version":  "5.54.0",
+                     "name":  "Camunda Modeler"
+                 },
+    "schemaVersion":  18,
+    "id":  "form-ruecksendung",
+    "type":  "default",
+    "components":  [
+                       {
+                           "type":  "text",
+                           "text":  "## Abgelehnte Retoure {{returnId}}\nWas passiert mit der Ware ({{productName}})?",
+                           "id":  "Field_33"
+                       },
+                       {
+                           "type":  "radio",
+                           "key":  "verbleib",
+                           "label":  "Verbleib der Ware",
+                           "id":  "Field_34",
+                           "validate":  {
+                                            "required":  true
+                                        },
+                           "values":  [
+                                          {
+                                              "value":  "RUECKVERSAND",
+                                              "label":  "Rückversand an Kunden"
+                                          },
+                                          {
+                                              "value":  "SPENDE",
+                                              "label":  "Spende"
+                                          },
+                                          {
+                                              "value":  "ENTSORGUNG",
+                                              "label":  "Entsorgung"
+                                          }
+                                      ]
+                       },
+                       {
+                           "type":  "textarea",
+                           "key":  "verbleibNotiz",
+                           "label":  "Notiz",
+                           "id":  "Field_35"
+                       }
+                   ]
+}

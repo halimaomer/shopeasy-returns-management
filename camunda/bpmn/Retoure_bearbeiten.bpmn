@@ -1,0 +1,1244 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_Soll" targetNamespace="http://shopeasy.de/soll" exporter="Camunda Modeler" exporterVersion="5.54.0" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
+  <bpmn:collaboration id="Collaboration_Soll">
+    <bpmn:participant id="P_Kunde" name="Kunde (nicht ausführbar)" processRef="Process_Kunde" />
+    <bpmn:participant id="P_Shop" name="ShopEasy GmbH (ausführbar)" processRef="Process_Shop" />
+    <bpmn:participant id="P_Report" name="ShopEasy Retouren-Reporting (nicht ausführbar)" processRef="Process_Report" />
+    <bpmn:messageFlow id="M1" sourceRef="K_Web" targetRef="S_Start" />
+    <bpmn:messageFlow id="M2" sourceRef="K_Market" targetRef="S_Start" />
+    <bpmn:messageFlow id="M3" sourceRef="K_Email" targetRef="S_Start" />
+    <bpmn:messageFlow id="M5" sourceRef="K_Return" targetRef="S_Ware" />
+    <bpmn:messageFlow id="Flow_09yg7zj" sourceRef="S_Send" targetRef="K_Label" />
+    <bpmn:messageFlow id="Flow_1sy1jjh" sourceRef="Event_17z7yj4" targetRef="K_Result" />
+    <bpmn:messageFlow id="Flow_1c1rbhm" sourceRef="Event_1l8d4t5" targetRef="K_Result" />
+    <bpmn:messageFlow id="M_Abl1" sourceRef="Event_0obgiw8" targetRef="K_Abl" />
+    <bpmn:messageFlow id="M_Abl2" sourceRef="Event_0uem7ep" targetRef="K_Abl" />
+    <bpmn:messageFlow id="M_Frist" sourceRef="Event_03zpkvn" targetRef="K_Result" />
+    <bpmn:messageFlow id="M_Status" sourceRef="S_Status" targetRef="K_Status" />
+  </bpmn:collaboration>
+  <bpmn:message id="Msg_Anmeldung" name="retourenmeldung" />
+  <bpmn:message id="Msg_Ware" name="ware-eingegangen">
+    <bpmn:extensionElements>
+      <zeebe:subscription correlationKey="=returnId" />
+    </bpmn:extensionElements>
+  </bpmn:message>
+  <bpmn:error id="Error_Service" name="Service nicht erreichbar" errorCode="SERVICE_NICHT_ERREICHBAR" />
+  <bpmn:process id="Process_Kunde" isExecutable="false">
+    <bpmn:intermediateCatchEvent id="K_Status" name="Status-Update erhalten">
+      <bpmn:incoming>K10</bpmn:incoming>
+      <bpmn:outgoing>K15</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MED_KStatus" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="K_EndAbl" name="Retoure abgelehnt">
+      <bpmn:incoming>K14</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:receiveTask id="K_Abl" name="Ablehnung erhalten">
+      <bpmn:incoming>K13</bpmn:incoming>
+      <bpmn:outgoing>K14</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:eventBasedGateway id="K_Wait" name="Antwort abwarten">
+      <bpmn:incoming>K8</bpmn:incoming>
+      <bpmn:outgoing>K13</bpmn:outgoing>
+      <bpmn:outgoing>K12</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:receiveTask id="K_Label" name="Retourenlabel erhalten">
+      <bpmn:incoming>K12</bpmn:incoming>
+      <bpmn:outgoing>K9</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:sendTask id="K_Return" name="Ware zurücksenden">
+      <bpmn:incoming>K9</bpmn:incoming>
+      <bpmn:outgoing>K10</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:exclusiveGateway id="K_Join">
+      <bpmn:incoming>K7</bpmn:incoming>
+      <bpmn:incoming>K6</bpmn:incoming>
+      <bpmn:incoming>K5</bpmn:incoming>
+      <bpmn:outgoing>K8</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="K_End" name="Retoure beendet">
+      <bpmn:incoming>K11</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:receiveTask id="K_Result" name="Retourenrgebnis erhalten">
+      <bpmn:incoming>K15</bpmn:incoming>
+      <bpmn:outgoing>K11</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:sendTask id="K_Email" name="Per E-Mail anmelden">
+      <bpmn:incoming>K4</bpmn:incoming>
+      <bpmn:outgoing>K7</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:sendTask id="K_Market" name="Auf Marktplatz anmelden">
+      <bpmn:incoming>K3</bpmn:incoming>
+      <bpmn:outgoing>K6</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:sendTask id="K_Web" name="Im Webshop anmelden">
+      <bpmn:incoming>K2</bpmn:incoming>
+      <bpmn:outgoing>K5</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:exclusiveGateway id="K_Channel" name="Anmeldekanal?">
+      <bpmn:incoming>K1</bpmn:incoming>
+      <bpmn:outgoing>K4</bpmn:outgoing>
+      <bpmn:outgoing>K3</bpmn:outgoing>
+      <bpmn:outgoing>K2</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:startEvent id="K_Start" name="Retourenwunsch">
+      <bpmn:outgoing>K1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="K10" sourceRef="K_Return" targetRef="K_Status" />
+    <bpmn:sequenceFlow id="K15" sourceRef="K_Status" targetRef="K_Result" />
+    <bpmn:sequenceFlow id="K14" sourceRef="K_Abl" targetRef="K_EndAbl" />
+    <bpmn:sequenceFlow id="K13" sourceRef="K_Wait" targetRef="K_Abl" />
+    <bpmn:sequenceFlow id="K8" sourceRef="K_Join" targetRef="K_Wait" />
+    <bpmn:sequenceFlow id="K12" sourceRef="K_Wait" targetRef="K_Label" />
+    <bpmn:sequenceFlow id="K9" sourceRef="K_Label" targetRef="K_Return" />
+    <bpmn:sequenceFlow id="K7" sourceRef="K_Email" targetRef="K_Join" />
+    <bpmn:sequenceFlow id="K6" sourceRef="K_Market" targetRef="K_Join" />
+    <bpmn:sequenceFlow id="K5" sourceRef="K_Web" targetRef="K_Join" />
+    <bpmn:sequenceFlow id="K11" sourceRef="K_Result" targetRef="K_End" />
+    <bpmn:sequenceFlow id="K4" name="E-Mail" sourceRef="K_Channel" targetRef="K_Email" />
+    <bpmn:sequenceFlow id="K3" name="Marktplatz" sourceRef="K_Channel" targetRef="K_Market" />
+    <bpmn:sequenceFlow id="K2" name="Webshop" sourceRef="K_Channel" targetRef="K_Web" />
+    <bpmn:sequenceFlow id="K1" sourceRef="K_Start" targetRef="K_Channel" />
+  </bpmn:process>
+  <bpmn:process id="Process_Shop" name="Retoure bearbeiten" isExecutable="true">
+    <bpmn:laneSet id="LaneSet">
+      <bpmn:lane id="Lane_Lager" name="Lager">
+        <bpmn:flowNodeRef>S_Status</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>S_KI</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_0j0556g</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>S_Scan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>S_Condition</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>S_Ware</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sach" name="Sachbearbeitung">
+        <bpmn:flowNodeRef>UT_Mail</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_17z7yj4</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_1e966eg</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_1myaay0</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_1a5xr07</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_0uem7ep</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_1cunsmg</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_19va8nj</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>S_ERP</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_System" name="Workflow Engine">
+        <bpmn:flowNodeRef>GW_Kanal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_KanalJoin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ST_Cond</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>BE_Svc</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_1l8d4t5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_17fz6av</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>S_Accept</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_03zpkvn</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_0mmp40y</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_1usorus</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_0zly3dy</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_0obgiw8</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_1388wla</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>S_Label</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>S_Send</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_0nibzne</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>S_Valid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>S_Check</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>S_Capture</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>S_Start</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="S_Start" name="Anmeldung eingegangen">
+      <bpmn:outgoing>S1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MED_Start" messageRef="Msg_Anmeldung" />
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="GW_Kanal" name="Eingangskanal?" default="S1b">
+      <bpmn:incoming>S1</bpmn:incoming>
+      <bpmn:outgoing>S1b</bpmn:outgoing>
+      <bpmn:outgoing>S1c</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="UT_Mail" name="Retoure aus Mail erfassen">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="form-mail-erfassen" />
+        <zeebe:assignmentDefinition candidateGroups="sachbearbeitung" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>S1c</bpmn:incoming>
+      <bpmn:outgoing>S1d</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_KanalJoin">
+      <bpmn:incoming>S1b</bpmn:incoming>
+      <bpmn:incoming>S1d</bpmn:incoming>
+      <bpmn:outgoing>S1e</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="S_Capture" name="Anmeldung zentral erfassen">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="anmeldung-erfassen" retries="3" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>S1e</bpmn:incoming>
+      <bpmn:outgoing>S2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="S_Check" name="Retourengrund klassifizieren">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="grund-klassifizieren" retries="3" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>S2</bpmn:incoming>
+      <bpmn:outgoing>S3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:businessRuleTask id="Activity_0nibzne" name="Zulässigkeit prüfen">
+      <bpmn:extensionElements>
+        <zeebe:calledDecision decisionId="zulaessigkeit_pruefen" resultVariable="zulaessigkeit" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>S3</bpmn:incoming>
+      <bpmn:outgoing>Flow_138bwxn</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:exclusiveGateway id="S_Valid" name="Prüfergebnis?">
+      <bpmn:incoming>Flow_138bwxn</bpmn:incoming>
+      <bpmn:outgoing>Flow_0k1zhhr</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0cfh0ak</bpmn:outgoing>
+      <bpmn:outgoing>S6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Event_0obgiw8" zeebe:modelerTemplate="io.camunda.connectors.email.v1" zeebe:modelerTemplateVersion="8" name="Retoure abgelehnt">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="io.camunda:email:1" retries="3" />
+        <zeebe:executionListeners>
+          <zeebe:executionListener eventType="start" type="ablehnung-senden" retries="3" />
+        </zeebe:executionListeners>
+        <zeebe:ioMapping>
+          <zeebe:input source="noAuth" target="authentication.type" />
+          <zeebe:input source="smtp" target="protocol" />
+          <zeebe:input source="sendEmailSmtp" target="data.smtpActionDiscriminator" />
+          <zeebe:input source="localhost" target="data.smtpConfig.smtpHost" />
+          <zeebe:input source="1025" target="data.smtpConfig.smtpPort" />
+          <zeebe:input source="NONE" target="data.smtpConfig.smtpCryptographicProtocol" />
+          <zeebe:input source="retouren@shopeasy.example" target="data.smtpAction.from" />
+          <zeebe:input source="=if customerEmail != null and customerEmail != &quot;&quot; then customerEmail else &quot;kunde@example.com&quot;" target="data.smtpAction.to" />
+          <zeebe:input source="=&quot;Ihre Retoure &quot; + returnId + &quot; wurde abgelehnt&quot;" target="data.smtpAction.subject" />
+          <zeebe:input source="PLAIN" target="data.smtpAction.contentType" />
+          <zeebe:input source="=&quot;Hallo,\n\nleider können wir Ihre Retoure &quot; + returnId + &quot; nicht annehmen, da die Rückgabefrist überschritten ist.&quot; + &quot;\n\nViele Grüße\nIhr ShopEasy Retouren-Team&quot;" target="data.smtpAction.body" />
+        </zeebe:ioMapping>
+        <zeebe:taskHeaders>
+          <zeebe:header key="elementTemplateVersion" value="8" />
+          <zeebe:header key="elementTemplateId" value="io.camunda.connectors.email.v1" />
+        </zeebe:taskHeaders>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0k1zhhr</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_0yet4s7" />
+    </bpmn:endEvent>
+    <bpmn:userTask id="Activity_19va8nj" name="Verdachtsfall manuell prüfen">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="form-verdacht" />
+        <zeebe:assignmentDefinition candidateGroups="sachbearbeitung" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0cfh0ak</bpmn:incoming>
+      <bpmn:outgoing>Flow_0rm8ucp</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_1cunsmg" name="Retoure freigeben?">
+      <bpmn:incoming>Flow_0rm8ucp</bpmn:incoming>
+      <bpmn:outgoing>Flow_11ws1aa</bpmn:outgoing>
+      <bpmn:outgoing>Flow_19jpafa</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Event_0uem7ep" zeebe:modelerTemplate="io.camunda.connectors.email.v1" zeebe:modelerTemplateVersion="8" name="Retoure abgelehnt">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="io.camunda:email:1" retries="3" />
+        <zeebe:executionListeners>
+          <zeebe:executionListener eventType="start" type="ablehnung-senden" retries="3" />
+        </zeebe:executionListeners>
+        <zeebe:ioMapping>
+          <zeebe:input source="noAuth" target="authentication.type" />
+          <zeebe:input source="smtp" target="protocol" />
+          <zeebe:input source="sendEmailSmtp" target="data.smtpActionDiscriminator" />
+          <zeebe:input source="localhost" target="data.smtpConfig.smtpHost" />
+          <zeebe:input source="1025" target="data.smtpConfig.smtpPort" />
+          <zeebe:input source="NONE" target="data.smtpConfig.smtpCryptographicProtocol" />
+          <zeebe:input source="retouren@shopeasy.example" target="data.smtpAction.from" />
+          <zeebe:input source="=if customerEmail != null and customerEmail != &quot;&quot; then customerEmail else &quot;kunde@example.com&quot;" target="data.smtpAction.to" />
+          <zeebe:input source="=&quot;Ihre Retoure &quot; + returnId + &quot; wurde abgelehnt&quot;" target="data.smtpAction.subject" />
+          <zeebe:input source="PLAIN" target="data.smtpAction.contentType" />
+          <zeebe:input source="=&quot;Hallo,\n\nleider können wir Ihre Retoure &quot; + returnId + &quot; nach Prüfung nicht annehmen.&quot; + &quot;\n\nViele Grüße\nIhr ShopEasy Retouren-Team&quot;" target="data.smtpAction.body" />
+        </zeebe:ioMapping>
+        <zeebe:taskHeaders>
+          <zeebe:header key="elementTemplateVersion" value="8" />
+          <zeebe:header key="elementTemplateId" value="io.camunda.connectors.email.v1" />
+        </zeebe:taskHeaders>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_19jpafa</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_0cod0e3" />
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="Gateway_1388wla">
+      <bpmn:incoming>S6</bpmn:incoming>
+      <bpmn:incoming>Flow_11ws1aa</bpmn:incoming>
+      <bpmn:outgoing>Flow_0mdqznj</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="S_Label" name="Retourenlabel erstellen">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="label-erstellen" retries="3" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0mdqznj</bpmn:incoming>
+      <bpmn:outgoing>S7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="S_Send" zeebe:modelerTemplate="io.camunda.connectors.email.v1" zeebe:modelerTemplateVersion="8" name="Label automatisch versenden">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="io.camunda:email:1" retries="3" />
+        <zeebe:executionListeners>
+          <zeebe:executionListener eventType="start" type="kunde-benachrichtigen" retries="3" />
+        </zeebe:executionListeners>
+        <zeebe:ioMapping>
+          <zeebe:input source="=&quot;LABEL_CREATED&quot;" target="benachrichtigung" />
+          <zeebe:input source="noAuth" target="authentication.type" />
+          <zeebe:input source="smtp" target="protocol" />
+          <zeebe:input source="sendEmailSmtp" target="data.smtpActionDiscriminator" />
+          <zeebe:input source="localhost" target="data.smtpConfig.smtpHost" />
+          <zeebe:input source="1025" target="data.smtpConfig.smtpPort" />
+          <zeebe:input source="NONE" target="data.smtpConfig.smtpCryptographicProtocol" />
+          <zeebe:input source="retouren@shopeasy.example" target="data.smtpAction.from" />
+          <zeebe:input source="=if customerEmail != null and customerEmail != &quot;&quot; then customerEmail else &quot;kunde@example.com&quot;" target="data.smtpAction.to" />
+          <zeebe:input source="=&quot;Ihr Retourenlabel für Retoure &quot; + returnId" target="data.smtpAction.subject" />
+          <zeebe:input source="PLAIN" target="data.smtpAction.contentType" />
+          <zeebe:input source="=&quot;Hallo,\n\nIhre Retoure &quot; + returnId + &quot; wurde angenommen.\nIhr Retourenlabel: &quot; + string(labelUrl) + &quot;\n\nBitte senden Sie die Ware innerhalb von 14 Tagen zurück.&quot; + &quot;\n\nViele Grüße\nIhr ShopEasy Retouren-Team&quot;" target="data.smtpAction.body" />
+        </zeebe:ioMapping>
+        <zeebe:taskHeaders>
+          <zeebe:header key="elementTemplateVersion" value="8" />
+          <zeebe:header key="elementTemplateId" value="io.camunda.connectors.email.v1" />
+        </zeebe:taskHeaders>
+      </bpmn:extensionElements>
+      <bpmn:incoming>S7</bpmn:incoming>
+      <bpmn:outgoing>Flow_1kc9vuf</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:eventBasedGateway id="Gateway_0zly3dy" name="Rücksendung abwarten">
+      <bpmn:incoming>Flow_1kc9vuf</bpmn:incoming>
+      <bpmn:outgoing>Flow_0cp8934</bpmn:outgoing>
+      <bpmn:outgoing>S8</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="Event_1usorus" name="Frist von 14 Tagen abgelaufen">
+      <bpmn:incoming>Flow_0cp8934</bpmn:incoming>
+      <bpmn:outgoing>Flow_0g11nxn</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerEventDefinition_017p4bf">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">=if fristDauer != null then duration(fristDauer) else duration("P14D")</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:serviceTask id="Activity_0mmp40y" name="Retoure wegen Fristablauf schließen">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="status-aktualisieren" retries="3" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=&#34;CANCELLED&#34;" target="neuerStatus" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0g11nxn</bpmn:incoming>
+      <bpmn:outgoing>Flow_0ipdqm9</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="Event_03zpkvn" zeebe:modelerTemplate="io.camunda.connectors.email.v1" zeebe:modelerTemplateVersion="8" name="Retoure abgebrochen">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="io.camunda:email:1" retries="3" />
+        <zeebe:executionListeners>
+          <zeebe:executionListener eventType="start" type="kunde-benachrichtigen" retries="3" />
+        </zeebe:executionListeners>
+        <zeebe:ioMapping>
+          <zeebe:input source="=&quot;CANCELLED&quot;" target="benachrichtigung" />
+          <zeebe:input source="noAuth" target="authentication.type" />
+          <zeebe:input source="smtp" target="protocol" />
+          <zeebe:input source="sendEmailSmtp" target="data.smtpActionDiscriminator" />
+          <zeebe:input source="localhost" target="data.smtpConfig.smtpHost" />
+          <zeebe:input source="1025" target="data.smtpConfig.smtpPort" />
+          <zeebe:input source="NONE" target="data.smtpConfig.smtpCryptographicProtocol" />
+          <zeebe:input source="retouren@shopeasy.example" target="data.smtpAction.from" />
+          <zeebe:input source="=if customerEmail != null and customerEmail != &quot;&quot; then customerEmail else &quot;kunde@example.com&quot;" target="data.smtpAction.to" />
+          <zeebe:input source="=&quot;Retoure &quot; + returnId + &quot; abgebrochen&quot;" target="data.smtpAction.subject" />
+          <zeebe:input source="PLAIN" target="data.smtpAction.contentType" />
+          <zeebe:input source="=&quot;Hallo,\n\nFür Ihre Retoure &quot; + returnId + &quot; ist innerhalb der Frist keine Ware bei uns eingegangen. Die Retoure wurde daher geschlossen.&quot; + &quot;\n\nViele Grüße\nIhr ShopEasy Retouren-Team&quot;" target="data.smtpAction.body" />
+        </zeebe:ioMapping>
+        <zeebe:taskHeaders>
+          <zeebe:header key="elementTemplateVersion" value="8" />
+          <zeebe:header key="elementTemplateId" value="io.camunda.connectors.email.v1" />
+        </zeebe:taskHeaders>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0ipdqm9</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_Frist" />
+    </bpmn:endEvent>
+    <bpmn:intermediateCatchEvent id="S_Ware" name="Ware eingegangen">
+      <bpmn:incoming>S8</bpmn:incoming>
+      <bpmn:outgoing>S9</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MED_Ware" messageRef="Msg_Ware" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateThrowEvent id="S_Status" zeebe:modelerTemplate="io.camunda.connectors.email.v1" zeebe:modelerTemplateVersion="8" name="Status-Update an Kunden">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="io.camunda:email:1" retries="3" />
+        <zeebe:executionListeners>
+          <zeebe:executionListener eventType="start" type="kunde-benachrichtigen" retries="3" />
+        </zeebe:executionListeners>
+        <zeebe:ioMapping>
+          <zeebe:input source="=&quot;RECEIVED&quot;" target="benachrichtigung" />
+          <zeebe:input source="noAuth" target="authentication.type" />
+          <zeebe:input source="smtp" target="protocol" />
+          <zeebe:input source="sendEmailSmtp" target="data.smtpActionDiscriminator" />
+          <zeebe:input source="localhost" target="data.smtpConfig.smtpHost" />
+          <zeebe:input source="1025" target="data.smtpConfig.smtpPort" />
+          <zeebe:input source="NONE" target="data.smtpConfig.smtpCryptographicProtocol" />
+          <zeebe:input source="retouren@shopeasy.example" target="data.smtpAction.from" />
+          <zeebe:input source="=if customerEmail != null and customerEmail != &quot;&quot; then customerEmail else &quot;kunde@example.com&quot;" target="data.smtpAction.to" />
+          <zeebe:input source="=&quot;Ihre Rücksendung &quot; + returnId + &quot; ist bei uns eingegangen&quot;" target="data.smtpAction.subject" />
+          <zeebe:input source="PLAIN" target="data.smtpAction.contentType" />
+          <zeebe:input source="=&quot;Hallo,\n\nIhre Rücksendung &quot; + returnId + &quot; ist in unserem Lager angekommen und wird jetzt geprüft.&quot; + &quot;\n\nViele Grüße\nIhr ShopEasy Retouren-Team&quot;" target="data.smtpAction.body" />
+        </zeebe:ioMapping>
+        <zeebe:taskHeaders>
+          <zeebe:header key="elementTemplateVersion" value="8" />
+          <zeebe:header key="elementTemplateId" value="io.camunda.connectors.email.v1" />
+        </zeebe:taskHeaders>
+      </bpmn:extensionElements>
+      <bpmn:incoming>S9</bpmn:incoming>
+      <bpmn:outgoing>S_StatusFlow</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MED_Status" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:userTask id="S_Scan" name="Wareneingang im WMS scannen">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="form-scan" />
+        <zeebe:assignmentDefinition candidateGroups="lager" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>S_StatusFlow</bpmn:incoming>
+      <bpmn:outgoing>S10</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="S_Condition" name="Warenzustand dokumentieren">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="form-zustand" />
+        <zeebe:assignmentDefinition candidateGroups="lager" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>S10</bpmn:incoming>
+      <bpmn:outgoing>Flow_10sb4af</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="S_KI" name="Missbrauchsrisiko prüfen (KI)">
+      <bpmn:documentation>KI-Aktivität: in Sprint 4 noch manuell durch die Sachbearbeitung, Automatisierung in Sprint 5.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="form-missbrauch" />
+        <zeebe:assignmentDefinition candidateGroups="lager" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_10sb4af</bpmn:incoming>
+      <bpmn:outgoing>Flow_KI</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="ST_Cond" name="Warenzustand bewerten (gRPC)">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="zustand-bewerten" retries="3" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_KI</bpmn:incoming>
+      <bpmn:outgoing>Flow_Cond</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:boundaryEvent id="BE_Svc" name="Service nicht erreichbar" attachedToRef="ST_Cond">
+      <bpmn:outgoing>Flow_Svc</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="EED_Svc" errorRef="Error_Service" />
+    </bpmn:boundaryEvent>
+    <bpmn:exclusiveGateway id="Gateway_0j0556g" name="Zustand neuwertig?" default="Flow_1thol35">
+      <bpmn:incoming>Flow_Cond</bpmn:incoming>
+      <bpmn:outgoing>Flow_1thol35</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0redndf</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Activity_1a5xr07" name="Annahme/Ablehnung entscheiden">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="form-entscheiden" />
+        <zeebe:assignmentDefinition candidateGroups="sachbearbeitung" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1thol35</bpmn:incoming>
+      <bpmn:incoming>Flow_Svc</bpmn:incoming>
+      <bpmn:outgoing>Flow_0utv66s</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_1myaay0" name="Retoure angenommen?">
+      <bpmn:incoming>Flow_0utv66s</bpmn:incoming>
+      <bpmn:outgoing>Flow_0jjjjav</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0g67m5o</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Activity_1e966eg" name="Rückversand/Entsorgung/Spende veranlassen">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="form-ruecksendung" />
+        <zeebe:assignmentDefinition candidateGroups="sachbearbeitung" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0g67m5o</bpmn:incoming>
+      <bpmn:outgoing>Flow_1g3fz9j</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="Event_17z7yj4" zeebe:modelerTemplate="io.camunda.connectors.email.v1" zeebe:modelerTemplateVersion="8" name="Retoure abgelehnt">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="io.camunda:email:1" retries="3" />
+        <zeebe:executionListeners>
+          <zeebe:executionListener eventType="start" type="ablehnung-senden" retries="3" />
+        </zeebe:executionListeners>
+        <zeebe:ioMapping>
+          <zeebe:input source="noAuth" target="authentication.type" />
+          <zeebe:input source="smtp" target="protocol" />
+          <zeebe:input source="sendEmailSmtp" target="data.smtpActionDiscriminator" />
+          <zeebe:input source="localhost" target="data.smtpConfig.smtpHost" />
+          <zeebe:input source="1025" target="data.smtpConfig.smtpPort" />
+          <zeebe:input source="NONE" target="data.smtpConfig.smtpCryptographicProtocol" />
+          <zeebe:input source="retouren@shopeasy.example" target="data.smtpAction.from" />
+          <zeebe:input source="=if customerEmail != null and customerEmail != &quot;&quot; then customerEmail else &quot;kunde@example.com&quot;" target="data.smtpAction.to" />
+          <zeebe:input source="=&quot;Ihre Retoure &quot; + returnId + &quot; wurde abgelehnt&quot;" target="data.smtpAction.subject" />
+          <zeebe:input source="PLAIN" target="data.smtpAction.contentType" />
+          <zeebe:input source="=&quot;Hallo,\n\nleider können wir Ihre Retoure &quot; + returnId + &quot; nach Prüfung der Ware nicht annehmen. Wir informieren Sie gesondert über den Verbleib der Ware.&quot; + &quot;\n\nViele Grüße\nIhr ShopEasy Retouren-Team&quot;" target="data.smtpAction.body" />
+        </zeebe:ioMapping>
+        <zeebe:taskHeaders>
+          <zeebe:header key="elementTemplateVersion" value="8" />
+          <zeebe:header key="elementTemplateId" value="io.camunda.connectors.email.v1" />
+        </zeebe:taskHeaders>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1g3fz9j</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_0l7wrzx" />
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="S_Accept">
+      <bpmn:incoming>Flow_0jjjjav</bpmn:incoming>
+      <bpmn:incoming>Flow_0redndf</bpmn:incoming>
+      <bpmn:outgoing>S17</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="S_ERP" name="Bestand im ERP aktualisieren">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="form-erp-buchung" />
+        <zeebe:assignmentDefinition candidateGroups="sachbearbeitung" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=if observedCondition = &#34;AS_NEW&#34; then &#34;FREI&#34; else if observedCondition = &#34;MINOR_WEAR&#34; then &#34;BWARE&#34; else &#34;GESPERRT&#34;" target="bestandsart" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>S17</bpmn:incoming>
+      <bpmn:outgoing>Flow_0aqayh7</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Activity_17fz6av" name="Rückerstattung bzw. Gutschein auslösen">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="erstattung-ausloesen" retries="3" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0aqayh7</bpmn:incoming>
+      <bpmn:outgoing>Flow_0h61v86</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="Event_1l8d4t5" zeebe:modelerTemplate="io.camunda.connectors.email.v1" zeebe:modelerTemplateVersion="8" name="Erstattung bestätigt">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="io.camunda:email:1" retries="3" />
+        <zeebe:executionListeners>
+          <zeebe:executionListener eventType="start" type="kunde-benachrichtigen" retries="3" />
+        </zeebe:executionListeners>
+        <zeebe:ioMapping>
+          <zeebe:input source="=&quot;REFUNDED&quot;" target="benachrichtigung" />
+          <zeebe:input source="noAuth" target="authentication.type" />
+          <zeebe:input source="smtp" target="protocol" />
+          <zeebe:input source="sendEmailSmtp" target="data.smtpActionDiscriminator" />
+          <zeebe:input source="localhost" target="data.smtpConfig.smtpHost" />
+          <zeebe:input source="1025" target="data.smtpConfig.smtpPort" />
+          <zeebe:input source="NONE" target="data.smtpConfig.smtpCryptographicProtocol" />
+          <zeebe:input source="retouren@shopeasy.example" target="data.smtpAction.from" />
+          <zeebe:input source="=if customerEmail != null and customerEmail != &quot;&quot; then customerEmail else &quot;kunde@example.com&quot;" target="data.smtpAction.to" />
+          <zeebe:input source="=&quot;Erstattung für Retoure &quot; + returnId" target="data.smtpAction.subject" />
+          <zeebe:input source="PLAIN" target="data.smtpAction.contentType" />
+          <zeebe:input source="=&quot;Hallo,\n\nIhre Retoure &quot; + returnId + &quot; wurde geprüft und angenommen. Die Erstattung wurde ausgelöst.&quot; + &quot;\n\nViele Grüße\nIhr ShopEasy Retouren-Team&quot;" target="data.smtpAction.body" />
+        </zeebe:ioMapping>
+        <zeebe:taskHeaders>
+          <zeebe:header key="elementTemplateVersion" value="8" />
+          <zeebe:header key="elementTemplateId" value="io.camunda.connectors.email.v1" />
+        </zeebe:taskHeaders>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0h61v86</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_14nxsh7" />
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="S1" sourceRef="S_Start" targetRef="GW_Kanal" />
+    <bpmn:sequenceFlow id="S1b" name="REST (Marktplatz / Webshop)" sourceRef="GW_Kanal" targetRef="GW_KanalJoin" />
+    <bpmn:sequenceFlow id="S1c" name="E-Mail" sourceRef="GW_Kanal" targetRef="UT_Mail">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=kanal = "MAIL"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="S1d" sourceRef="UT_Mail" targetRef="GW_KanalJoin" />
+    <bpmn:sequenceFlow id="S1e" sourceRef="GW_KanalJoin" targetRef="S_Capture" />
+    <bpmn:sequenceFlow id="S2" sourceRef="S_Capture" targetRef="S_Check" />
+    <bpmn:sequenceFlow id="S3" sourceRef="S_Check" targetRef="Activity_0nibzne" />
+    <bpmn:sequenceFlow id="Flow_138bwxn" sourceRef="Activity_0nibzne" targetRef="S_Valid" />
+    <bpmn:sequenceFlow id="Flow_0k1zhhr" name="unzulässig" sourceRef="S_Valid" targetRef="Event_0obgiw8">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=zulaessigkeit = "UNZULAESSIG"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_0cfh0ak" name="verdacht" sourceRef="S_Valid" targetRef="Activity_19va8nj">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=zulaessigkeit = "VERDACHT"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="S6" name="zulässig" sourceRef="S_Valid" targetRef="Gateway_1388wla">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=zulaessigkeit = "ZULAESSIG"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_0rm8ucp" sourceRef="Activity_19va8nj" targetRef="Gateway_1cunsmg" />
+    <bpmn:sequenceFlow id="Flow_11ws1aa" name="ja" sourceRef="Gateway_1cunsmg" targetRef="Gateway_1388wla">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=freigeben = "ja"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_19jpafa" name="nein" sourceRef="Gateway_1cunsmg" targetRef="Event_0uem7ep">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=freigeben != "ja"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_0mdqznj" sourceRef="Gateway_1388wla" targetRef="S_Label" />
+    <bpmn:sequenceFlow id="S7" sourceRef="S_Label" targetRef="S_Send" />
+    <bpmn:sequenceFlow id="Flow_1kc9vuf" sourceRef="S_Send" targetRef="Gateway_0zly3dy" />
+    <bpmn:sequenceFlow id="S8" sourceRef="Gateway_0zly3dy" targetRef="S_Ware" />
+    <bpmn:sequenceFlow id="Flow_0cp8934" sourceRef="Gateway_0zly3dy" targetRef="Event_1usorus" />
+    <bpmn:sequenceFlow id="Flow_0g11nxn" sourceRef="Event_1usorus" targetRef="Activity_0mmp40y" />
+    <bpmn:sequenceFlow id="Flow_0ipdqm9" sourceRef="Activity_0mmp40y" targetRef="Event_03zpkvn" />
+    <bpmn:sequenceFlow id="S9" sourceRef="S_Ware" targetRef="S_Status" />
+    <bpmn:sequenceFlow id="S_StatusFlow" sourceRef="S_Status" targetRef="S_Scan" />
+    <bpmn:sequenceFlow id="S10" sourceRef="S_Scan" targetRef="S_Condition" />
+    <bpmn:sequenceFlow id="Flow_10sb4af" sourceRef="S_Condition" targetRef="S_KI" />
+    <bpmn:sequenceFlow id="Flow_KI" sourceRef="S_KI" targetRef="ST_Cond" />
+    <bpmn:sequenceFlow id="Flow_Cond" sourceRef="ST_Cond" targetRef="Gateway_0j0556g" />
+    <bpmn:sequenceFlow id="Flow_Svc" sourceRef="BE_Svc" targetRef="Activity_1a5xr07" />
+    <bpmn:sequenceFlow id="Flow_0redndf" name="ja" sourceRef="Gateway_0j0556g" targetRef="S_Accept">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=decision = "ACCEPT" and missbrauchsrisiko != "HOCH"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1thol35" name="nein" sourceRef="Gateway_0j0556g" targetRef="Activity_1a5xr07" />
+    <bpmn:sequenceFlow id="Flow_0utv66s" sourceRef="Activity_1a5xr07" targetRef="Gateway_1myaay0" />
+    <bpmn:sequenceFlow id="Flow_0jjjjav" name="ja" sourceRef="Gateway_1myaay0" targetRef="S_Accept">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=angenommen = "ja"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_0g67m5o" name="nein" sourceRef="Gateway_1myaay0" targetRef="Activity_1e966eg">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=angenommen != "ja"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1g3fz9j" sourceRef="Activity_1e966eg" targetRef="Event_17z7yj4" />
+    <bpmn:sequenceFlow id="S17" sourceRef="S_Accept" targetRef="S_ERP" />
+    <bpmn:sequenceFlow id="Flow_0aqayh7" sourceRef="S_ERP" targetRef="Activity_17fz6av" />
+    <bpmn:sequenceFlow id="Flow_0h61v86" sourceRef="Activity_17fz6av" targetRef="Event_1l8d4t5" />
+  </bpmn:process>
+  <bpmn:process id="Process_Report" isExecutable="false">
+    <bpmn:startEvent id="R_Start" name="Tagesende">
+      <bpmn:outgoing>R1</bpmn:outgoing>
+      <bpmn:timerEventDefinition />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="R_Data" name="Daten automatisch sammeln">
+      <bpmn:incoming>R1</bpmn:incoming>
+      <bpmn:outgoing>R2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="R_KPI" name="Kennzahlen berechnen">
+      <bpmn:incoming>R2</bpmn:incoming>
+      <bpmn:outgoing>R3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="R_Dash" name="Dashboard bereitstellen">
+      <bpmn:incoming>R3</bpmn:incoming>
+      <bpmn:outgoing>R4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="R_End" name="Report verfügbar">
+      <bpmn:incoming>R4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="R1" sourceRef="R_Start" targetRef="R_Data" />
+    <bpmn:sequenceFlow id="R2" sourceRef="R_Data" targetRef="R_KPI" />
+    <bpmn:sequenceFlow id="R3" sourceRef="R_KPI" targetRef="R_Dash" />
+    <bpmn:sequenceFlow id="R4" sourceRef="R_Dash" targetRef="R_End" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_Soll">
+    <bpmndi:BPMNPlane id="Plane_Soll" bpmnElement="Collaboration_Soll">
+      <bpmndi:BPMNShape id="di_P_Kunde" bpmnElement="P_Kunde" isHorizontal="true">
+        <dc:Bounds x="150" y="80" width="2900" height="310" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="K_Status_di" bpmnElement="K_Status">
+        <dc:Bounds x="1862" y="214" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1845" y="255" width="71" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="K_EndAbl_di" bpmnElement="K_EndAbl">
+        <dc:Bounds x="1382" y="319" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1376" y="360" width="49" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="K_Abl_di" bpmnElement="K_Abl">
+        <dc:Bounds x="1200" y="305" width="135" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="K_Wait_di" bpmnElement="K_Wait">
+        <dc:Bounds x="1120" y="207" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1102" y="175" width="86" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_K_Label" bpmnElement="K_Label">
+        <dc:Bounds x="1492" y="200" width="135" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_K_Return" bpmnElement="K_Return">
+        <dc:Bounds x="1702" y="200" width="135" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_K_Join" bpmnElement="K_Join" isMarkerVisible="true">
+        <dc:Bounds x="985" y="207" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_K_End" bpmnElement="K_End">
+        <dc:Bounds x="2790" y="214" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2767" y="250" width="82" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_K_Result" bpmnElement="K_Result">
+        <dc:Bounds x="2600" y="200" width="135" height="64" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_K_Email" bpmnElement="K_Email">
+        <dc:Bounds x="710" y="295" width="135" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_K_Market" bpmnElement="K_Market">
+        <dc:Bounds x="710" y="200" width="135" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_K_Web" bpmnElement="K_Web">
+        <dc:Bounds x="710" y="105" width="135" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_K_Channel" bpmnElement="K_Channel" isMarkerVisible="true">
+        <dc:Bounds x="600" y="203" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="587" y="253" width="76" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_K_Start" bpmnElement="K_Start">
+        <dc:Bounds x="250" y="210" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="227" y="246" width="83" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_K10" bpmnElement="K10">
+        <di:waypoint x="1837" y="232" />
+        <di:waypoint x="1862" y="232" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="K15_di" bpmnElement="K15">
+        <di:waypoint x="1898" y="232" />
+        <di:waypoint x="2600" y="232" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="K14_di" bpmnElement="K14">
+        <di:waypoint x="1335" y="337" />
+        <di:waypoint x="1382" y="337" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="K13_di" bpmnElement="K13">
+        <di:waypoint x="1145" y="257" />
+        <di:waypoint x="1145" y="337" />
+        <di:waypoint x="1200" y="337" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_K8" bpmnElement="K8">
+        <di:waypoint x="1035" y="232" />
+        <di:waypoint x="1120" y="232" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="K12_di" bpmnElement="K12">
+        <di:waypoint x="1170" y="232" />
+        <di:waypoint x="1492" y="232" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_K9" bpmnElement="K9">
+        <di:waypoint x="1627" y="232" />
+        <di:waypoint x="1702" y="232" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_K7" bpmnElement="K7">
+        <di:waypoint x="845" y="327" />
+        <di:waypoint x="1010" y="327" />
+        <di:waypoint x="1010" y="257" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_K6" bpmnElement="K6">
+        <di:waypoint x="845" y="232" />
+        <di:waypoint x="985" y="232" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_K5" bpmnElement="K5">
+        <di:waypoint x="845" y="137" />
+        <di:waypoint x="1010" y="137" />
+        <di:waypoint x="1010" y="207" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_K11" bpmnElement="K11">
+        <di:waypoint x="2735" y="232" />
+        <di:waypoint x="2790" y="232" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_K4" bpmnElement="K4">
+        <di:waypoint x="625" y="253" />
+        <di:waypoint x="625" y="327" />
+        <di:waypoint x="710" y="327" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="624" y="280" width="32" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_K3" bpmnElement="K3">
+        <di:waypoint x="646" y="232" />
+        <di:waypoint x="710" y="232" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="676" y="207" width="51" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_K2" bpmnElement="K2">
+        <di:waypoint x="625" y="203" />
+        <di:waypoint x="625" y="137" />
+        <di:waypoint x="710" y="137" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="606" y="123" width="47" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_K1" bpmnElement="K1">
+        <di:waypoint x="286" y="228" />
+        <di:waypoint x="600" y="228" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="di_P_Shop" bpmnElement="P_Shop" isHorizontal="true">
+        <dc:Bounds x="150" y="400" width="2900" height="630" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_Lane_System" bpmnElement="Lane_System" isHorizontal="true">
+        <dc:Bounds x="180" y="400" width="2870" height="260" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_Lane_Sach" bpmnElement="Lane_Sach" isHorizontal="true">
+        <dc:Bounds x="180" y="660" width="2870" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_Lane_Lager" bpmnElement="Lane_Lager" isHorizontal="true">
+        <dc:Bounds x="180" y="820" width="2870" height="210" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_S_Start" bpmnElement="S_Start">
+        <dc:Bounds x="250" y="537" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="236" y="573" width="64" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Kanal_di" bpmnElement="GW_Kanal" isMarkerVisible="true">
+        <dc:Bounds x="320" y="530" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="305" y="500" width="80" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UT_Mail_di" bpmnElement="UT_Mail">
+        <dc:Bounds x="400" y="700" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_KanalJoin_di" bpmnElement="GW_KanalJoin" isMarkerVisible="true">
+        <dc:Bounds x="510" y="530" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_S_Capture" bpmnElement="S_Capture">
+        <dc:Bounds x="595" y="523" width="135" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0khk3ur_di" bpmnElement="S_Check">
+        <dc:Bounds x="785" y="522" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_04sv2lt_di" bpmnElement="Activity_0nibzne">
+        <dc:Bounds x="950" y="515" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_S_Valid" bpmnElement="S_Valid" isMarkerVisible="true">
+        <dc:Bounds x="1115" y="530" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1145" y="573" width="69" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1wn9lf6_di" bpmnElement="Event_0obgiw8">
+        <dc:Bounds x="1152" y="462" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1185" y="486" width="49" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1l2ubb7_di" bpmnElement="Activity_19va8nj">
+        <dc:Bounds x="1090" y="699" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1cunsmg_di" bpmnElement="Gateway_1cunsmg" isMarkerVisible="true">
+        <dc:Bounds x="1245" y="714" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1244" y="771" width="52" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0nqnxcg_di" bpmnElement="Event_0uem7ep">
+        <dc:Bounds x="1352" y="721" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1346" y="764" width="49" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1388wla_di" bpmnElement="Gateway_1388wla" isMarkerVisible="true">
+        <dc:Bounds x="1275" y="530" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_S_Label" bpmnElement="S_Label">
+        <dc:Bounds x="1372" y="523" width="135" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_S_Send" bpmnElement="S_Send">
+        <dc:Bounds x="1562" y="523" width="135" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_03o5plt_di" bpmnElement="Gateway_0zly3dy">
+        <dc:Bounds x="1805" y="530" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1846" y="536" width="68" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1usorus_di" bpmnElement="Event_1usorus">
+        <dc:Bounds x="1962" y="482" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1936" y="525" width="88" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_11hby9n_di" bpmnElement="Activity_0mmp40y">
+        <dc:Bounds x="2060" y="460" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_03zpkvn_di" bpmnElement="Event_03zpkvn">
+        <dc:Bounds x="2202" y="432" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2217" y="466" width="65" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_S_Ware" bpmnElement="S_Ware">
+        <dc:Bounds x="1450" y="892" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1436" y="928" width="64" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Status_di" bpmnElement="S_Status">
+        <dc:Bounds x="1500" y="892" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1487" y="965" width="86" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_S_Scan" bpmnElement="S_Scan">
+        <dc:Bounds x="1555" y="878" width="110" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_S_Condition" bpmnElement="S_Condition">
+        <dc:Bounds x="1685" y="878" width="110" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_KI_di" bpmnElement="S_KI">
+        <dc:Bounds x="1815" y="878" width="110" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_Cond_di" bpmnElement="ST_Cond">
+        <dc:Bounds x="1860" y="590" width="100" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0j0556g_di" bpmnElement="Gateway_0j0556g" isMarkerVisible="true">
+        <dc:Bounds x="1955" y="885" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1983" y="946" width="54" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0swlsuf_di" bpmnElement="Activity_1a5xr07">
+        <dc:Bounds x="2010" y="699" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1myaay0_di" bpmnElement="Gateway_1myaay0" isMarkerVisible="true">
+        <dc:Bounds x="2145" y="714" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2133" y="771" width="74" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_18bgdax_di" bpmnElement="Activity_1e966eg">
+        <dc:Bounds x="2300" y="699" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_06bsf6j_di" bpmnElement="Event_17z7yj4">
+        <dc:Bounds x="2482" y="721" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2476" y="764" width="49" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_S_Accept" bpmnElement="S_Accept" isMarkerVisible="true">
+        <dc:Bounds x="2545" y="530" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2426" y="412.5" width="68" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_S_ERP" bpmnElement="S_ERP">
+        <dc:Bounds x="2620" y="707" width="140" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_15g1pei_di" bpmnElement="Activity_17fz6av">
+        <dc:Bounds x="2790" y="515" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1minlu4_di" bpmnElement="Event_1l8d4t5">
+        <dc:Bounds x="2952" y="537" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2945" y="580" width="51" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BE_Svc_di" bpmnElement="BE_Svc">
+        <dc:Bounds x="1905" y="636" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1928" y="693" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="S1_di" bpmnElement="S1">
+        <di:waypoint x="286" y="555" />
+        <di:waypoint x="320" y="555" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S1b_di" bpmnElement="S1b">
+        <di:waypoint x="370" y="555" />
+        <di:waypoint x="510" y="555" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="380" y="515" width="110" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S1c_di" bpmnElement="S1c">
+        <di:waypoint x="345" y="580" />
+        <di:waypoint x="345" y="740" />
+        <di:waypoint x="400" y="740" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="350" y="700" width="35" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S1d_di" bpmnElement="S1d">
+        <di:waypoint x="500" y="740" />
+        <di:waypoint x="535" y="740" />
+        <di:waypoint x="535" y="580" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S1e_di" bpmnElement="S1e">
+        <di:waypoint x="560" y="555" />
+        <di:waypoint x="595" y="555" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_S2" bpmnElement="S2">
+        <di:waypoint x="730" y="554" />
+        <di:waypoint x="785" y="554" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_S3" bpmnElement="S3">
+        <di:waypoint x="885" y="554" />
+        <di:waypoint x="950" y="554" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_138bwxn_di" bpmnElement="Flow_138bwxn">
+        <di:waypoint x="1050" y="555" />
+        <di:waypoint x="1115" y="555" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0k1zhhr_di" bpmnElement="Flow_0k1zhhr">
+        <di:waypoint x="1140" y="530" />
+        <di:waypoint x="1140" y="514" />
+        <di:waypoint x="1170" y="514" />
+        <di:waypoint x="1170" y="498" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1105" y="493" width="52" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0cfh0ak_di" bpmnElement="Flow_0cfh0ak">
+        <di:waypoint x="1140" y="580" />
+        <di:waypoint x="1140" y="699" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1134" y="637" width="43" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_S6" bpmnElement="S6">
+        <di:waypoint x="1165" y="555" />
+        <di:waypoint x="1275" y="555" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1200" y="533" width="40" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0rm8ucp_di" bpmnElement="Flow_0rm8ucp">
+        <di:waypoint x="1190" y="739" />
+        <di:waypoint x="1245" y="739" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11ws1aa_di" bpmnElement="Flow_11ws1aa">
+        <di:waypoint x="1270" y="714" />
+        <di:waypoint x="1270" y="647" />
+        <di:waypoint x="1300" y="647" />
+        <di:waypoint x="1300" y="580" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1281" y="663" width="9" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19jpafa_di" bpmnElement="Flow_19jpafa">
+        <di:waypoint x="1295" y="739" />
+        <di:waypoint x="1352" y="739" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1313" y="721" width="21" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0mdqznj_di" bpmnElement="Flow_0mdqznj">
+        <di:waypoint x="1325" y="555" />
+        <di:waypoint x="1372" y="555" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_S7" bpmnElement="S7">
+        <di:waypoint x="1507" y="555" />
+        <di:waypoint x="1562" y="555" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1kc9vuf_di" bpmnElement="Flow_1kc9vuf">
+        <di:waypoint x="1697" y="555" />
+        <di:waypoint x="1805" y="555" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_S8" bpmnElement="S8">
+        <di:waypoint x="1830" y="580" />
+        <di:waypoint x="1830" y="845" />
+        <di:waypoint x="1468" y="845" />
+        <di:waypoint x="1468" y="892" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0cp8934_di" bpmnElement="Flow_0cp8934">
+        <di:waypoint x="1830" y="530" />
+        <di:waypoint x="1830" y="500" />
+        <di:waypoint x="1962" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0g11nxn_di" bpmnElement="Flow_0g11nxn">
+        <di:waypoint x="1998" y="500" />
+        <di:waypoint x="2060" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0ipdqm9_di" bpmnElement="Flow_0ipdqm9">
+        <di:waypoint x="2160" y="500" />
+        <di:waypoint x="2181" y="500" />
+        <di:waypoint x="2181" y="450" />
+        <di:waypoint x="2202" y="450" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_S9" bpmnElement="S9">
+        <di:waypoint x="1486" y="910" />
+        <di:waypoint x="1500" y="910" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S_StatusFlow_di" bpmnElement="S_StatusFlow">
+        <di:waypoint x="1536" y="910" />
+        <di:waypoint x="1555" y="910" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_S10" bpmnElement="S10">
+        <di:waypoint x="1665" y="910" />
+        <di:waypoint x="1685" y="910" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10sb4af_di" bpmnElement="Flow_10sb4af">
+        <di:waypoint x="1795" y="910" />
+        <di:waypoint x="1815" y="910" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_KI_di" bpmnElement="Flow_KI">
+        <di:waypoint x="1870" y="878" />
+        <di:waypoint x="1870" y="654" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Cond_di" bpmnElement="Flow_Cond">
+        <di:waypoint x="1950" y="654" />
+        <di:waypoint x="1950" y="960" />
+        <di:waypoint x="1980" y="960" />
+        <di:waypoint x="1980" y="935" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Svc_di" bpmnElement="Flow_Svc">
+        <di:waypoint x="1923" y="672" />
+        <di:waypoint x="1923" y="720" />
+        <di:waypoint x="2010" y="720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0redndf_di" bpmnElement="Flow_0redndf">
+        <di:waypoint x="2005" y="910" />
+        <di:waypoint x="2570" y="910" />
+        <di:waypoint x="2570" y="580" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2095" y="892" width="9" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1thol35_di" bpmnElement="Flow_1thol35">
+        <di:waypoint x="1980" y="885" />
+        <di:waypoint x="1980" y="739" />
+        <di:waypoint x="2010" y="739" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1985" y="843" width="21" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0utv66s_di" bpmnElement="Flow_0utv66s">
+        <di:waypoint x="2110" y="739" />
+        <di:waypoint x="2145" y="739" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0jjjjav_di" bpmnElement="Flow_0jjjjav">
+        <di:waypoint x="2170" y="714" />
+        <di:waypoint x="2170" y="555" />
+        <di:waypoint x="2545" y="555" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2175" y="663" width="9" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0g67m5o_di" bpmnElement="Flow_0g67m5o">
+        <di:waypoint x="2195" y="739" />
+        <di:waypoint x="2300" y="739" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2237" y="721" width="21" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1g3fz9j_di" bpmnElement="Flow_1g3fz9j">
+        <di:waypoint x="2400" y="739" />
+        <di:waypoint x="2482" y="739" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S17_di" bpmnElement="S17">
+        <di:waypoint x="2595" y="555" />
+        <di:waypoint x="2690" y="555" />
+        <di:waypoint x="2690" y="707" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0aqayh7_di" bpmnElement="Flow_0aqayh7">
+        <di:waypoint x="2760" y="739" />
+        <di:waypoint x="2840" y="739" />
+        <di:waypoint x="2840" y="595" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0h61v86_di" bpmnElement="Flow_0h61v86">
+        <di:waypoint x="2890" y="555" />
+        <di:waypoint x="2952" y="555" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="di_P_Report" bpmnElement="P_Report" isHorizontal="true">
+        <dc:Bounds x="150" y="1130" width="2900" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_R_Start" bpmnElement="R_Start">
+        <dc:Bounds x="250" y="1222" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="242" y="1258" width="54" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_R_Data" bpmnElement="R_Data">
+        <dc:Bounds x="625" y="1208" width="150" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_R_KPI" bpmnElement="R_KPI">
+        <dc:Bounds x="850" y="1208" width="150" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_R_Dash" bpmnElement="R_Dash">
+        <dc:Bounds x="1090" y="1208" width="150" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_R_End" bpmnElement="R_End">
+        <dc:Bounds x="1342" y="1222" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1338" y="1263" width="83" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_R1" bpmnElement="R1">
+        <di:waypoint x="286" y="1240" />
+        <di:waypoint x="625" y="1240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_R2" bpmnElement="R2">
+        <di:waypoint x="775" y="1240" />
+        <di:waypoint x="850" y="1240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_R3" bpmnElement="R3">
+        <di:waypoint x="1000" y="1240" />
+        <di:waypoint x="1090" y="1240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_R4" bpmnElement="R4">
+        <di:waypoint x="1240" y="1240" />
+        <di:waypoint x="1342" y="1240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_M1" bpmnElement="M1">
+        <di:waypoint x="845" y="160" />
+        <di:waypoint x="890" y="160" />
+        <di:waypoint x="890" y="445" />
+        <di:waypoint x="268" y="445" />
+        <di:waypoint x="268" y="537" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_M2" bpmnElement="M2">
+        <di:waypoint x="845" y="250" />
+        <di:waypoint x="930" y="250" />
+        <di:waypoint x="930" y="445" />
+        <di:waypoint x="268" y="445" />
+        <di:waypoint x="268" y="537" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_M3" bpmnElement="M3">
+        <di:waypoint x="845" y="350" />
+        <di:waypoint x="845" y="445" />
+        <di:waypoint x="268" y="445" />
+        <di:waypoint x="268" y="537" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_M5" bpmnElement="M5">
+        <di:waypoint x="1770" y="264" />
+        <di:waypoint x="1770" y="800" />
+        <di:waypoint x="1420" y="800" />
+        <di:waypoint x="1420" y="910" />
+        <di:waypoint x="1450" y="910" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_09yg7zj_di" bpmnElement="Flow_09yg7zj">
+        <di:waypoint x="1630" y="523" />
+        <di:waypoint x="1630" y="414" />
+        <di:waypoint x="1570" y="414" />
+        <di:waypoint x="1570" y="264" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1sy1jjh_di" bpmnElement="Flow_1sy1jjh">
+        <di:waypoint x="2500" y="721" />
+        <di:waypoint x="2500" y="330" />
+        <di:waypoint x="2640" y="330" />
+        <di:waypoint x="2640" y="264" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1c1rbhm_di" bpmnElement="Flow_1c1rbhm">
+        <di:waypoint x="2970" y="537" />
+        <di:waypoint x="2970" y="330" />
+        <di:waypoint x="2670" y="330" />
+        <di:waypoint x="2670" y="264" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="M_Abl1_di" bpmnElement="M_Abl1">
+        <di:waypoint x="1170" y="462" />
+        <di:waypoint x="1170" y="410" />
+        <di:waypoint x="1267" y="410" />
+        <di:waypoint x="1267" y="369" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="M_Abl2_di" bpmnElement="M_Abl2">
+        <di:waypoint x="1370" y="721" />
+        <di:waypoint x="1370" y="680" />
+        <di:waypoint x="1348" y="680" />
+        <di:waypoint x="1348" y="410" />
+        <di:waypoint x="1300" y="410" />
+        <di:waypoint x="1300" y="369" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="M_Frist_di" bpmnElement="M_Frist">
+        <di:waypoint x="2220" y="432" />
+        <di:waypoint x="2220" y="310" />
+        <di:waypoint x="2620" y="310" />
+        <di:waypoint x="2620" y="264" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="M_Status_di" bpmnElement="M_Status">
+        <di:waypoint x="1518" y="892" />
+        <di:waypoint x="1518" y="865" />
+        <di:waypoint x="1880" y="865" />
+        <di:waypoint x="1880" y="250" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

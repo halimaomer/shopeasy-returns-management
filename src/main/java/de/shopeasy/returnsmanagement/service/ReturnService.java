@@ -52,6 +52,42 @@ public class ReturnService {
                         "Retoure nicht gefunden: " + returnId));
     }
 
+    // Sprint 4: Neue Retoure anlegen, z. B. für eine per E-Mail gemeldete Retoure.
+    // Eine neue Retoure startet immer im Status NEW.
+    public ReturnRequest createReturn(ReturnRequest newReturn) {
+
+        if (newReturn == null || newReturn.returnId() == null
+                || newReturn.returnId().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Eine Retouren-ID muss angegeben werden");
+        }
+
+        if (returnRepository.findById(newReturn.returnId()).isPresent()) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Retoure existiert bereits: " + newReturn.returnId());
+        }
+
+        Instant now = Instant.now();
+
+        ReturnRequest created = new ReturnRequest(
+                newReturn.returnId(),
+                newReturn.orderId(),
+                newReturn.marketplace() == null ? "EMAIL" : newReturn.marketplace(),
+                ReturnStatus.NEW.name(),
+                newReturn.reason(),
+                newReturn.reasonText(),
+                newReturn.requestedAt() == null ? now : newReturn.requestedAt(),
+                now,
+                newReturn.items() == null ? List.of() : newReturn.items(),
+                newReturn.customer(),
+                null
+        );
+
+        return returnRepository.save(created);
+    }
+
     // Status einer Retoure aktualisieren
     public ReturnRequest updateReturnStatus(String returnId, String newStatus) {
 

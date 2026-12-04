@@ -55,6 +55,12 @@ public class OrderRepository {
         return Optional.ofNullable(orders.get(orderId));
     }
 
+    // Sprint 4: Bestellung speichern (für die Demo-Szenarien)
+    public Order save(Order order) {
+        orders.put(order.orderId(), order);
+        return order;
+    }
+
     // Hilfsmethode zum Anlegen einer Bestellung
     private void add(String orderId, String marketplace, String customerId,
                      String orderedAt, List<ReturnItem> items) {

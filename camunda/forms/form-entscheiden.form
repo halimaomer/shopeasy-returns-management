@@ -1,0 +1,43 @@
+{
+    "executionPlatform":  "Camunda Cloud",
+    "executionPlatformVersion":  "8.10.0",
+    "exporter":  {
+                     "version":  "5.54.0",
+                     "name":  "Camunda Modeler"
+                 },
+    "schemaVersion":  18,
+    "id":  "form-entscheiden",
+    "type":  "default",
+    "components":  [
+                       {
+                           "type":  "text",
+                           "text":  "## Annahme oder Ablehnung entscheiden\nRetoure **{{returnId}}** – {{productName}}\n\n- Empfehlung Zustandsprüfung: **{{decision}}** ({{decisionReason}})\n- Missbrauchsrisiko: {{missbrauchsrisiko}}\n- Zustand laut Lager: {{observedCondition}}\n\n_Falls die Empfehlung leer ist, war der Prüf-Service nicht erreichbar und die Entscheidung muss manuell getroffen werden._",
+                           "id":  "Field_27"
+                       },
+                       {
+                           "type":  "radio",
+                           "key":  "angenommen",
+                           "label":  "Retoure annehmen?",
+                           "id":  "Field_28",
+                           "validate":  {
+                                            "required":  true
+                                        },
+                           "values":  [
+                                          {
+                                              "value":  "ja",
+                                              "label":  "Ja"
+                                          },
+                                          {
+                                              "value":  "nein",
+                                              "label":  "Nein"
+                                          }
+                                      ]
+                       },
+                       {
+                           "type":  "textarea",
+                           "key":  "entscheidungNotiz",
+                           "label":  "Begründung",
+                           "id":  "Field_29"
+                       }
+                   ]
+}

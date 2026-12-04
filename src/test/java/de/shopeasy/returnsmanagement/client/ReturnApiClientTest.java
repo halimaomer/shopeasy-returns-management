@@ -12,7 +12,9 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT,
+        // Sprint 4: Für die Tests keine Verbindung zu Camunda aufbauen
+        properties = {"shopeasy.camunda.workers-enabled=false", "shopeasy.poller.enabled=false"})
 class ReturnApiClientTest {
 
     // REST-API-Client automatisch einbinden

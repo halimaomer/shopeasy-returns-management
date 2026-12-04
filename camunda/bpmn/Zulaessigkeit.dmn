@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+             id="Definitions_Zulaessigkeit" name="Zulässigkeit der Retoure"
+             namespace="http://shopeasy.de/dmn"
+             exporter="Camunda Modeler" exporterVersion="5.54.0"
+             modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
+  <decision id="zulaessigkeit_pruefen" name="Zulässigkeit prüfen">
+    <decisionTable id="DecisionTable_Zul" hitPolicy="FIRST">
+      <input id="In_Tage" label="Tage seit Lieferung">
+        <inputExpression id="IE_Tage" typeRef="number"><text>tageSeitLieferung</text></inputExpression>
+      </input>
+      <input id="In_Wert" label="Warenwert (EUR)">
+        <inputExpression id="IE_Wert" typeRef="number"><text>warenwert</text></inputExpression>
+      </input>
+      <input id="In_Menge" label="Menge">
+        <inputExpression id="IE_Menge" typeRef="number"><text>menge</text></inputExpression>
+      </input>
+      <output id="Out_Zul" label="Zulässigkeit" name="zulaessigkeit" typeRef="string">
+        <outputValues id="OV_Zul"><text>"ZULAESSIG","VERDACHT","UNZULAESSIG"</text></outputValues>
+      </output>
+      <rule id="R1">
+        <description>Rückgabefrist (30 Tage) überschritten</description>
+        <inputEntry id="R1_T"><text>&gt; 30</text></inputEntry>
+        <inputEntry id="R1_W"><text>-</text></inputEntry>
+        <inputEntry id="R1_M"><text>-</text></inputEntry>
+        <outputEntry id="R1_O"><text>"UNZULAESSIG"</text></outputEntry>
+      </rule>
+      <rule id="R2">
+        <description>Hoher Warenwert: Verdacht auf Missbrauch, manuell prüfen</description>
+        <inputEntry id="R2_T"><text>-</text></inputEntry>
+        <inputEntry id="R2_W"><text>&gt; 300</text></inputEntry>
+        <inputEntry id="R2_M"><text>-</text></inputEntry>
+        <outputEntry id="R2_O"><text>"VERDACHT"</text></outputEntry>
+      </rule>
+      <rule id="R3">
+        <description>Ungewöhnlich viele Artikel: manuell prüfen</description>
+        <inputEntry id="R3_T"><text>-</text></inputEntry>
+        <inputEntry id="R3_W"><text>-</text></inputEntry>
+        <inputEntry id="R3_M"><text>&gt; 3</text></inputEntry>
+        <outputEntry id="R3_O"><text>"VERDACHT"</text></outputEntry>
+      </rule>
+      <rule id="R4">
+        <description>Alles in Ordnung</description>
+        <inputEntry id="R4_T"><text>-</text></inputEntry>
+        <inputEntry id="R4_W"><text>-</text></inputEntry>
+        <inputEntry id="R4_M"><text>-</text></inputEntry>
+        <outputEntry id="R4_O"><text>"ZULAESSIG"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DMNDiagram_1">
+      <dmndi:DMNShape id="DMNShape_Zul" dmnElementRef="zulaessigkeit_pruefen">
+        <dc:Bounds height="80" width="180" x="160" y="100" />
+      </dmndi:DMNShape>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

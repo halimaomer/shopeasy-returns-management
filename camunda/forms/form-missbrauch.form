@@ -1,0 +1,43 @@
+{
+    "executionPlatform":  "Camunda Cloud",
+    "executionPlatformVersion":  "8.10.0",
+    "exporter":  {
+                     "version":  "5.54.0",
+                     "name":  "Camunda Modeler"
+                 },
+    "schemaVersion":  18,
+    "id":  "form-missbrauch",
+    "type":  "default",
+    "components":  [
+                       {
+                           "type":  "text",
+                           "text":  "## Missbrauchsrisiko prüfen (KI-Aktivität)\nDieser Schritt soll später (Sprint 5) von einer KI erledigt werden. Bis dahin bewertet eine Sachbearbeiterin das Risiko.\n\n- Retoure: {{returnId}}\n- Grund: {{reason}} (Kategorie: {{grundKategorie}})\n- Zustand laut Lager: {{observedCondition}}\n- Notiz Lager: {{inspectorNote}}",
+                           "id":  "Field_24"
+                       },
+                       {
+                           "type":  "radio",
+                           "key":  "missbrauchsrisiko",
+                           "label":  "Missbrauchsrisiko",
+                           "id":  "Field_25",
+                           "validate":  {
+                                            "required":  true
+                                        },
+                           "values":  [
+                                          {
+                                              "value":  "NIEDRIG",
+                                              "label":  "Niedrig"
+                                          },
+                                          {
+                                              "value":  "HOCH",
+                                              "label":  "Hoch"
+                                          }
+                                      ]
+                       },
+                       {
+                           "type":  "textarea",
+                           "key":  "risikoNotiz",
+                           "label":  "Begründung",
+                           "id":  "Field_26"
+                       }
+                   ]
+}

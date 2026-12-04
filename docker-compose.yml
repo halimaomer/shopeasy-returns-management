@@ -10,4 +10,13 @@ services:
     environment:
       RABBITMQ_DEFAULT_USER: shopeasy
       RABBITMQ_DEFAULT_PASS: shopeasy
-      
+
+  # Sprint 4: Test-Postfach für die E-Mails aus dem Workflow (E-Mail-Connector).
+  # Nimmt jede Mail per SMTP an, verschickt aber nichts nach draußen.
+  # Weboberfläche zum Lesen der Mails: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit
+    container_name: shopeasy-mailpit
+    ports:
+      - "1025:1025"     # SMTP-Port: hierhin schickt Camunda die Mails
+      - "8025:8025"     # Weboberfläche (Posteingang)

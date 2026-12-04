@@ -1,0 +1,77 @@
+{
+    "executionPlatform":  "Camunda Cloud",
+    "executionPlatformVersion":  "8.10.0",
+    "exporter":  {
+                     "version":  "5.54.0",
+                     "name":  "Camunda Modeler"
+                 },
+    "schemaVersion":  18,
+    "id":  "form-zustand",
+    "type":  "default",
+    "components":  [
+                       {
+                           "type":  "text",
+                           "text":  "## Warenzustand dokumentieren\nRetoure **{{returnId}}**: {{productName}} ({{sku}})",
+                           "id":  "Field_18"
+                       },
+                       {
+                           "type":  "select",
+                           "key":  "observedCondition",
+                           "label":  "Beobachteter Zustand",
+                           "id":  "Field_19",
+                           "validate":  {
+                                            "required":  true
+                                        },
+                           "values":  [
+                                          {
+                                              "value":  "AS_NEW",
+                                              "label":  "Neuwertig, ungetragen"
+                                          },
+                                          {
+                                              "value":  "MINOR_WEAR",
+                                              "label":  "Leichte Gebrauchsspuren"
+                                          },
+                                          {
+                                              "value":  "VISIBLY_WORN",
+                                              "label":  "Deutlich getragen"
+                                          },
+                                          {
+                                              "value":  "DAMAGED",
+                                              "label":  "Beschädigt"
+                                          },
+                                          {
+                                              "value":  "MISSING_TAGS",
+                                              "label":  "Etiketten fehlen"
+                                          },
+                                          {
+                                              "value":  "MISSING_PARTS",
+                                              "label":  "Teile fehlen"
+                                          }
+                                      ]
+                       },
+                       {
+                           "type":  "checkbox",
+                           "key":  "tagsPresent",
+                           "label":  "Etiketten / Hologramm vorhanden",
+                           "id":  "Field_20"
+                       },
+                       {
+                           "type":  "checkbox",
+                           "key":  "originalPackaging",
+                           "label":  "Originalverpackung vorhanden",
+                           "id":  "Field_21"
+                       },
+                       {
+                           "type":  "checkbox",
+                           "key":  "fotoVorhanden",
+                           "label":  "Foto des Artikels aufgenommen (Beleg für Schäden)",
+                           "id":  "Field_22"
+                       },
+                       {
+                           "type":  "textarea",
+                           "key":  "inspectorNote",
+                           "label":  "Notiz Lager",
+                           "id":  "Field_23"
+                       }
+                   ]
+}

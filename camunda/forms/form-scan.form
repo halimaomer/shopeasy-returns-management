@@ -1,0 +1,42 @@
+{
+    "executionPlatform":  "Camunda Cloud",
+    "executionPlatformVersion":  "8.10.0",
+    "exporter":  {
+                     "version":  "5.54.0",
+                     "name":  "Camunda Modeler"
+                 },
+    "schemaVersion":  18,
+    "id":  "form-scan",
+    "type":  "default",
+    "components":  [
+                       {
+                           "type":  "text",
+                           "text":  "## Wareneingang im WMS scannen\nRetoure **{{returnId}}** ist im Lager eingegangen.\n\nErwartet: **{{productName}}** ({{sku}}), Menge {{menge}}\n\nBitte das Paket im Lagerverwaltungssystem (WMS) scannen und prüfen, ob der richtige Artikel enthalten ist.",
+                           "id":  "Field_14"
+                       },
+                       {
+                           "type":  "textfield",
+                           "key":  "gescannteSku",
+                           "label":  "Gescannte Artikelnummer (SKU)",
+                           "id":  "Field_15",
+                           "validate":  {
+                                            "required":  true
+                                        }
+                       },
+                       {
+                           "type":  "number",
+                           "key":  "gescannteMenge",
+                           "label":  "Gescannte Menge",
+                           "id":  "Field_16",
+                           "validate":  {
+                                            "required":  true
+                                        }
+                       },
+                       {
+                           "type":  "checkbox",
+                           "key":  "lieferungKorrekt",
+                           "label":  "Paketinhalt stimmt mit der Retourenmeldung überein",
+                           "id":  "Field_17"
+                       }
+                   ]
+}

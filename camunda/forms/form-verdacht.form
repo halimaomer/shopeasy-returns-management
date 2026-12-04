@@ -1,0 +1,43 @@
+{
+    "executionPlatform":  "Camunda Cloud",
+    "executionPlatformVersion":  "8.10.0",
+    "exporter":  {
+                     "version":  "5.54.0",
+                     "name":  "Camunda Modeler"
+                 },
+    "schemaVersion":  18,
+    "id":  "form-verdacht",
+    "type":  "default",
+    "components":  [
+                       {
+                           "type":  "text",
+                           "text":  "## Verdachtsfall prüfen\nDie Regel-Prüfung (DMN) hat die Retoure **{{returnId}}** als Verdachtsfall markiert.\n\n- Artikel: {{productName}} ({{sku}})\n- Menge: {{menge}}\n- Warenwert: {{warenwert}} EUR\n- Tage seit Lieferung: {{tageSeitLieferung}}\n- Retourengrund: {{reason}} (Kategorie: **{{grundKategorie}}**)",
+                           "id":  "Field_11"
+                       },
+                       {
+                           "type":  "radio",
+                           "key":  "freigeben",
+                           "label":  "Retoure freigeben?",
+                           "id":  "Field_12",
+                           "validate":  {
+                                            "required":  true
+                                        },
+                           "values":  [
+                                          {
+                                              "value":  "ja",
+                                              "label":  "Ja"
+                                          },
+                                          {
+                                              "value":  "nein",
+                                              "label":  "Nein"
+                                          }
+                                      ]
+                       },
+                       {
+                           "type":  "textarea",
+                           "key":  "pruefNotiz",
+                           "label":  "Begründung",
+                           "id":  "Field_13"
+                       }
+                   ]
+}

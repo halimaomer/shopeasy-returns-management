@@ -1,0 +1,125 @@
+{
+    "executionPlatform":  "Camunda Cloud",
+    "executionPlatformVersion":  "8.10.0",
+    "exporter":  {
+                     "version":  "5.54.0",
+                     "name":  "Camunda Modeler"
+                 },
+    "schemaVersion":  18,
+    "id":  "form-mail-erfassen",
+    "type":  "default",
+    "components":  [
+                       {
+                           "type":  "text",
+                           "text":  "## Retoure aus E-Mail erfassen\nBitte die Angaben aus der Kunden-E-Mail übertragen.\n\n**Von:** {{mailAbsender}}\n\n\u003e {{mailText}}",
+                           "id":  "Field_1"
+                       },
+                       {
+                           "type":  "textfield",
+                           "key":  "returnId",
+                           "label":  "Retouren-ID (z. B. RET-2026-00457)",
+                           "id":  "Field_2",
+                           "validate":  {
+                                            "required":  true
+                                        }
+                       },
+                       {
+                           "type":  "textfield",
+                           "key":  "orderId",
+                           "label":  "Bestellnummer",
+                           "id":  "Field_3",
+                           "validate":  {
+                                            "required":  true
+                                        }
+                       },
+                       {
+                           "type":  "textfield",
+                           "key":  "customerEmail",
+                           "label":  "E-Mail des Kunden",
+                           "id":  "Field_4",
+                           "validate":  {
+                                            "required":  true
+                                        }
+                       },
+                       {
+                           "type":  "textfield",
+                           "key":  "sku",
+                           "label":  "Artikelnummer (SKU)",
+                           "id":  "Field_5",
+                           "validate":  {
+                                            "required":  true
+                                        }
+                       },
+                       {
+                           "type":  "textfield",
+                           "key":  "productName",
+                           "label":  "Artikelbezeichnung",
+                           "id":  "Field_6",
+                           "validate":  {
+                                            "required":  true
+                                        }
+                       },
+                       {
+                           "type":  "number",
+                           "key":  "menge",
+                           "label":  "Menge",
+                           "id":  "Field_7",
+                           "validate":  {
+                                            "required":  true
+                                        }
+                       },
+                       {
+                           "type":  "number",
+                           "key":  "warenwert",
+                           "label":  "Warenwert gesamt (EUR)",
+                           "id":  "Field_8",
+                           "validate":  {
+                                            "required":  true
+                                        }
+                       },
+                       {
+                           "type":  "number",
+                           "key":  "tageSeitLieferung",
+                           "label":  "Tage seit Lieferung",
+                           "id":  "Field_9",
+                           "validate":  {
+                                            "required":  true
+                                        }
+                       },
+                       {
+                           "type":  "select",
+                           "key":  "reason",
+                           "label":  "Retourengrund",
+                           "id":  "Field_10",
+                           "validate":  {
+                                            "required":  true
+                                        },
+                           "values":  [
+                                          {
+                                              "value":  "SIZE_TOO_SMALL",
+                                              "label":  "Zu klein"
+                                          },
+                                          {
+                                              "value":  "SIZE_TOO_LARGE",
+                                              "label":  "Zu groß"
+                                          },
+                                          {
+                                              "value":  "DEFECTIVE",
+                                              "label":  "Defekt"
+                                          },
+                                          {
+                                              "value":  "WRONG_ITEM",
+                                              "label":  "Falscher Artikel"
+                                          },
+                                          {
+                                              "value":  "NOT_AS_DESCRIBED",
+                                              "label":  "Nicht wie beschrieben"
+                                          },
+                                          {
+                                              "value":  "CHANGED_MIND",
+                                              "label":  "Nicht mehr gewünscht"
+                                          }
+                                      ]
+                       }
+                   ]
+}
